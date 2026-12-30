@@ -4,6 +4,7 @@ import useAuthStore from "../store/auth";
 import CatalogueView from "../features/CatalogueView";
 import CustomerCart from "../features/CustomerCart";
 import CustomerOrders from "../features/CustomerOrders";
+import CustomerOrderDetail from "../features/CustomerOrderDetail";
 
 export default function CustomerLayout() {
   const user = useAuthStore((s) => s.user);
@@ -32,6 +33,7 @@ export default function CustomerLayout() {
           <Route path="catalogue" element={<CatalogueView />} />
           <Route path="cart" element={<CustomerCart />} />
           <Route path="orders" element={<CustomerOrders />} />
+          <Route path="orders/:orderId" element={<CustomerOrderDetail />} />
           <Route path="/" element={<Navigate to="/customer/catalogue" replace />} />
         </Routes>
       </main>

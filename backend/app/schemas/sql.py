@@ -159,10 +159,25 @@ class OrderItemOut(BaseModel):
 
     id: int
     product_id: int
+    product_name: str
     cut_option_id: int | None
+    cut_name: str | None
     quantity: float
     unit: str
     price_snapshot: float
+
+
+class OrderStatusHistoryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    order_id: int
+    status: str
+    from_status: str | None = None
+    to_status: str | None = None
+    actor_id: int | None = None
+    notes: str | None = None
+    changed_at: datetime
 
 
 class OrderOut(BaseModel):
@@ -174,14 +189,22 @@ class OrderOut(BaseModel):
     status: str
     total: float
     idempotency_key: str | None
+    version: int = 1
     created_at: datetime
     items: list[OrderItemOut] = []
+    status_history: list[OrderStatusHistoryOut] = []
 
 
 class OrderCreateRequest(BaseModel):
     kitchen_id: int
     items: list[CartItemIn]
     idempotency_key: str | None = None
+
+
+class StatusUpdateRequest(BaseModel):
+    status: str
+    notes: str | None = None
+    version: int | None = None
 
 
 class AuthResponse(BaseModel):

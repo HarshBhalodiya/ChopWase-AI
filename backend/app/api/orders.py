@@ -180,8 +180,8 @@ async def create_order(
             )
         )
 
-    db.add(OrderStatusHistory(order_id=order.id, status="pending", actor_id=user.id))
-    db.add(OrderStatusHistory(order_id=order.id, status="queued", actor_id=user.id))
+    db.add(OrderStatusHistory(order_id=order.id, status="pending", from_status=None, to_status="pending", actor_id=user.id))
+    db.add(OrderStatusHistory(order_id=order.id, status="queued", from_status="pending", to_status="queued", actor_id=user.id))
     await db.commit()
     return await _load_order(order.id, db)
 
