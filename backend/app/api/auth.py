@@ -3,6 +3,7 @@ from datetime import timezone
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.api.deps import get_current_kitchen_ids, get_current_user
 from app.core.config import settings
@@ -14,7 +15,7 @@ from app.core.security import (
     decode_access_token,
     verify_password,
 )
-from app.models.sql import User
+from app.models.sql import User, KitchenMembership
 from app.schemas.sql import (
     AuthResponse,
     LoginRequest,
@@ -31,19 +32,28 @@ def _user_kitchens(user: User) -> list[int]:
     return [m.kitchen_id for m in user.memberships]
 
 
+async def _user_kitchen_ids(db: AsyncSession, user_id: int) -> list[int]:
+    result = await db.execute(
+        select(KitchenMembership.kitchen_id).where(KitchenMembership.user_id == user_id)
+    )
+    return [row[0] for row in result.all()]
+
+
 @router.post("/login", response_model=AuthResponse)
 async def login(
     payload: LoginRequest,
     db: AsyncSession = Depends(get_db),
 ) -> AuthResponse:
-    result = await db.execute(select(User).where(User.email == payload.email.lower()))
+    result = await db.execute(
+        select(User).where(User.email == payload.email.lower())
+    )
     user = result.scalar_one_or_none()
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     if user.status != "active":
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account disabled")
 
-    kitchen_ids = _user_kitchens(user)
+    kitchen_ids = await _user_kitchen_ids(db, user.id)
     access_token = create_access_token(user.id, user.role, kitchen_ids)
     refresh_token = create_refresh_token(user.id)
     return AuthResponse(
@@ -72,15 +82,16 @@ async def refresh(payload: RefreshRequest) -> dict:
     if payload_decoded.get("type") != "refresh":
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type")
 
-    # Re-derive kitchen ids from DB so membership changes take effect.
-    async for db in get_db():
+    from app.core.database import AsyncSessionLocal
+
+    async with AsyncSessionLocal() as db:
         result = await db.execute(
             select(User).where(User.id == int(payload_decoded["sub"]))
         )
         user = result.scalar_one_or_none()
         if user is None or user.status != "active":
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
-        kitchen_ids = _user_kitchens(user)
+        kitchen_ids = await _user_kitchen_ids(db, user.id)
         access_token = create_access_token(user.id, user.role, kitchen_ids)
         return {
             "access_token": access_token,

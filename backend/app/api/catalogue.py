@@ -65,14 +65,13 @@ async def kitchen_catalogue(
     items = [
         KitchenCatalogueItem(
             product_id=r[0],
-            cut_name=r[5],
-            cut_id=r[6],
-            kitchen_id=kitchen_id,
-            availability=r[7],
-            product_id=r[0],
             product_name=r[1],
             base_unit=r[3],
             price=float(r[4]),
+            cut_name=r[6],
+            cut_id=r[5],
+            kitchen_id=kitchen_id,
+            availability=r[7],
         )
         for r in rows
     ]
