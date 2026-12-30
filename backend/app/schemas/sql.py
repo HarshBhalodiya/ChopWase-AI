@@ -207,6 +207,77 @@ class StatusUpdateRequest(BaseModel):
     version: int | None = None
 
 
+class InventoryBatchIn(BaseModel):
+    kitchen_id: int
+    product_id: int
+    supplier: Optional[str] = None
+    received_qty: float = Field(gt=0)
+    use_by: Optional[datetime] = None
+
+
+class InventoryBatchOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    kitchen_id: int
+    product_id: int
+    product_name: str | None = None
+    supplier: Optional[str] = None
+    received_qty: float
+    remaining_qty: float
+    received_at: datetime
+    use_by: Optional[datetime] = None
+    status: str
+
+
+class InventoryTransactionIn(BaseModel):
+    kitchen_id: int
+    batch_id: Optional[int] = None
+    order_id: Optional[int] = None
+    type: str  # receipt, consumption, waste, adjustment
+    quantity: float = Field(gt=0)
+    notes: Optional[str] = None
+
+
+class InventoryTransactionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    kitchen_id: int
+    batch_id: Optional[int] = None
+    order_id: Optional[int] = None
+    type: str
+    quantity: float
+    timestamp: datetime
+    actor_id: Optional[int] = None
+
+
+class WasteRecordIn(BaseModel):
+    kitchen_id: int
+    batch_id: Optional[int] = None
+    quantity: float = Field(gt=0)
+    reason: str
+
+
+class WasteRecordOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    kitchen_id: int
+    batch_id: Optional[int] = None
+    quantity: float
+    reason: str
+    recorded_at: datetime
+
+
+class WasteRecordDetail(WasteRecordOut):
+    product_name: str | None = None
+
+
+class InventoryBatchDetail(InventoryBatchOut):
+    pass
+
+
 class AuthResponse(BaseModel):
     user: UserPublic
     token: TokenPair

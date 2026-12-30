@@ -278,6 +278,10 @@ class InventoryBatch(Base):
     use_by: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="active")
 
+    __table_args__ = (
+        CheckConstraint("remaining_qty >= 0", name="chk_inventory_batch_remaining_non_negative"),
+    )
+
 
 class InventoryTransaction(Base):
     __tablename__ = "inventory_transactions"
