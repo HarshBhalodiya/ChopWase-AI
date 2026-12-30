@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import useAuthStore from "../store/auth";
 import CatalogueView from "../features/CatalogueView";
+import CustomerCart from "../features/CustomerCart";
+import CustomerOrders from "../features/CustomerOrders";
 
 export default function CustomerLayout() {
   const user = useAuthStore((s) => s.user);
@@ -25,7 +27,14 @@ export default function CustomerLayout() {
         <Link to="/customer/orders" className="ml-3 text-sm text-secondary hover:underline">My Orders</Link>
         <Link to="/customer/recipe" className="ml-3 text-sm text-secondary hover:underline">Recipe Assistant</Link>
       </nav>
-      <main className="p-6"><CatalogueView /></main>
+      <main className="p-6">
+        <Routes>
+          <Route path="catalogue" element={<CatalogueView />} />
+          <Route path="cart" element={<CustomerCart />} />
+          <Route path="orders" element={<CustomerOrders />} />
+          <Route path="/" element={<Navigate to="/customer/catalogue" replace />} />
+        </Routes>
+      </main>
     </div>
   );
 }

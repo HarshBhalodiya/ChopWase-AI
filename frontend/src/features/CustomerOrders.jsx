@@ -1,0 +1,27 @@
+import { useEffect, useState } from "react";
+import api from "../services/api";
+
+export default function CustomerOrders() {
+  const [orders, setOrders] = useState([]);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    api.get("/orders/my").then((r) => setOrders(r.data)).catch((e) => setErr(e.response?.data?.detail || "Failed"));
+  }, []);
+  if (err) return <p style={{ color: "var(--state-danger)" }}>{err}</p>;
+  return (
+    <div>
+      <h2 className="text-lg font-semibold mb-3" style={{ color: "var(--brand-primary)" }}>My Orders</h2>
+      {orders.length === 0 ? <p className="text-sm" style={{ color: "var(--text-secondary)" }}>No orders yet.</p> : (
+        <ul className="flex flex-col gap-2">
+          {orders.map((o) => (
+            <li key={o.id} className="p-3 rounded border" style={{ background: "var(--surface-elevated)", borderColor: "var(--border-subtle)" }}>
+              <span className="font-semibold">Order #{o.id}</span>
+              <span className="ml-2 text-sm">{o.status}</span>
+              <span className="ml-2 text-sm" style={{ color: "var(--text-secondary)" }}>Kitchen {o.kitchen_id} · ₹{Number(o.total).toFixed(2)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

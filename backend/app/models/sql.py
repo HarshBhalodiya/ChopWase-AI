@@ -203,6 +203,8 @@ class Order(Base):
     )
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="pending")
     total: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False, default=0)
+    idempotency_key: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True, index=True)
+    items: Mapped[list["OrderItem"]] = relationship(back_populates="order", cascade="all, delete-orphan")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -230,6 +232,7 @@ class OrderItem(Base):
     quantity: Mapped[float] = mapped_column(Numeric(10, 3), nullable=False)
     unit: Mapped[str] = mapped_column(String(20), nullable=False)
     price_snapshot: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False, default=0)
+    order: Mapped["Order"] = relationship(back_populates="items")
 
 
 class OrderStatusHistory(Base):

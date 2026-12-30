@@ -124,6 +124,66 @@ class AuditOut(BaseModel):
     timestamp: datetime
 
 
+class CartItemIn(BaseModel):
+    product_id: int
+    cut_option_id: int | None = None
+    quantity: float = Field(gt=0)
+    unit: str
+
+
+class CartItemOut(BaseModel):
+    product_id: int
+    product_name: str
+    cut_option_id: int | None
+    cut_name: str | None
+    quantity: float
+    unit: str
+    unit_price: float
+    line_total: float
+
+
+class CartValidateRequest(BaseModel):
+    kitchen_id: int
+    items: list[CartItemIn]
+
+
+class CartValidateResponse(BaseModel):
+    kitchen_id: int
+    kitchen_name: str
+    items: list[CartItemOut]
+    total: float
+
+
+class OrderItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    product_id: int
+    cut_option_id: int | None
+    quantity: float
+    unit: str
+    price_snapshot: float
+
+
+class OrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    customer_id: int
+    kitchen_id: int
+    status: str
+    total: float
+    idempotency_key: str | None
+    created_at: datetime
+    items: list[OrderItemOut] = []
+
+
+class OrderCreateRequest(BaseModel):
+    kitchen_id: int
+    items: list[CartItemIn]
+    idempotency_key: str | None = None
+
+
 class AuthResponse(BaseModel):
     user: UserPublic
     token: TokenPair
